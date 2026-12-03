@@ -1,0 +1,12 @@
+﻿diff --git a/domain.py b/domain.py
+index 4508f91..48197d7 100644
+--- a/domain.py
++++ b/domain.py
+@@ -20,5 +20,5 @@ class FoodItem:
+         except ValueError:
+             raise ValueError("Enter a valid date in YYYY-MM-DD format.")
+ 
+-        if self.storage_location not in ("Fridge", "Pantry"):
++        if self.storage_location not in ("Fridge", "Pantry "):
+             raise ValueError("Select Fridge or Pantry.")
+\ No newline at end of file
