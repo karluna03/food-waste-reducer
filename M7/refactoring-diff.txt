@@ -1,0 +1,74 @@
+﻿diff --git a/app.py b/app.py
+index 4c16e42..f578207 100644
+--- a/app.py
++++ b/app.py
+@@ -11,16 +11,24 @@ class FoodWasteApp:
+         self.repository = FoodRepository(db_name)
+         self.service = FoodService(self.repository)
+ 
+-        root.title("Food Waste Reducer")
+-        root.geometry("700x500")
++        self.configure_window()
++        self.create_food_form()
++        self.create_controls()
++        self.create_inventory_table()
++        self.refresh_inventory()
++
++    def configure_window(self):
++        self.root.title("Food Waste Reducer")
++        self.root.geometry("700x500")
+ 
+         ttk.Label(
+-            root,
++            self.root,
+             text="Food Waste Reducer",
+             font=("Arial", 22, "bold")
+         ).pack(pady=15)
+ 
+-        form = ttk.Frame(root)
++    def create_food_form(self):
++        form = ttk.Frame(self.root)
+         form.pack(pady=10)
+ 
+         ttk.Label(form, text="Food Name:").grid(
+@@ -51,25 +59,27 @@ class FoodWasteApp:
+         self.location_entry.grid(row=2, column=1, pady=5)
+         self.location_entry.set("Fridge")
+ 
++    def create_controls(self):
+         self.add_button = ttk.Button(
+-            root,
++            self.root,
+             text="Add Food Item",
+             command=self.add_food
+         )
+ 
+         self.add_button.pack(pady=10)
+ 
+-        self.status_label = ttk.Label(root, text="")
++        self.status_label = ttk.Label(self.root, text="")
+         self.status_label.pack()
+ 
++    def create_inventory_table(self):
+         ttk.Label(
+-            root,
++            self.root,
+             text="My Food Inventory",
+             font=("Arial", 16, "bold")
+         ).pack(pady=10)
+ 
+         self.inventory = ttk.Treeview(
+-            root,
++            self.root,
+             columns=("name", "expiration", "location"),
+             show="headings",
+             height=8
+@@ -85,8 +95,6 @@ class FoodWasteApp:
+ 
+         self.inventory.pack(padx=20, pady=10)
+ 
+-        self.refresh_inventory()
+-
+     def refresh_inventory(self):
+         for item in self.inventory.get_children():
+             self.inventory.delete(item)
