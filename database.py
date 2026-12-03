@@ -1,6 +1,9 @@
 import sqlite3
+import logging
+from uuid import uuid4
 
 from domain import FoodItem
+from logging_config import log_event
 
 
 class FoodRepository:
@@ -19,17 +22,38 @@ class FoodRepository:
                 )
             """)
 
-    def add_food(self, food: FoodItem):
-        with sqlite3.connect(self.db_name) as conn:
-            conn.execute("""
-                INSERT INTO food_items
-                (name, expiration_date, storage_location)
-                VALUES (?, ?, ?)
-            """, (
-                food.name,
-                food.expiration_date,
-                food.storage_location
-            ))
+    def add_food(self, food: FoodItem, operation_id=None):
+        operation_id = operation_id or uuid4().hex
+
+        try:
+            with sqlite3.connect(self.db_name) as conn:
+                conn.execute("""
+                    INSERT INTO food_items
+                    (name, expiration_date, storage_location)
+                    VALUES (?, ?, ?)
+                """, (
+                    food.name,
+                    food.expiration_date,
+                    food.storage_location
+                ))
+
+        except sqlite3.Error as error:
+            log_event(
+                "database",
+                logging.ERROR,
+                "food_database_failed",
+                operation_id,
+                str(error)
+            )
+            raise
+
+        log_event(
+            "database",
+            logging.INFO,
+            "food_database_saved",
+            operation_id,
+            "Food item saved to SQLite"
+        )
 
     def get_all_food(self):
         with sqlite3.connect(self.db_name) as conn:

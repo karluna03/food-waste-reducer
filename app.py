@@ -4,6 +4,11 @@ from tkinter import ttk, messagebox
 from database import FoodRepository
 from services import FoodService
 
+import logging
+import sqlite3
+from uuid import uuid4
+from logging_config import log_event
+
 
 class FoodWasteApp:
     def __init__(self, root, db_name="food_waste.db"):
@@ -103,13 +108,27 @@ class FoodWasteApp:
             self.inventory.insert("", tk.END, values=food)
 
     def add_food(self):
+        operation_id = uuid4().hex
+
+        log_event(
+            "app",
+            logging.INFO,
+            "food_add_started",
+            operation_id,
+            "Add food operation started"
+        )
+
+        saved = False
+
         try:
             self.service.add_food(
                 self.name_entry.get(),
                 self.date_entry.get(),
-                self.location_entry.get()
+                self.location_entry.get(),
+                operation_id
             )
 
+            saved = True
             self.refresh_inventory()
 
             self.name_entry.delete(0, tk.END)
@@ -120,9 +139,45 @@ class FoodWasteApp:
                 foreground="green"
             )
 
+            log_event(
+                "app",
+                logging.INFO,
+                "food_add_completed",
+                operation_id,
+                "Add food operation completed"
+            )
+
         except ValueError as error:
+            log_event(
+                "app",
+                logging.WARNING,
+                "food_add_rejected",
+                operation_id,
+                "Add food operation rejected"
+            )
+
             messagebox.showerror("Invalid Input", str(error))
 
+        except sqlite3.Error as error:
+            log_event(
+                "app",
+                logging.ERROR,
+                "food_add_failed",
+                operation_id,
+                str(error)
+            )
+
+            if saved:
+                messagebox.showerror(
+                    "Database Error",
+                    "Food was saved, but the inventory could not refresh. "
+                    "Restart the app before trying again."
+                )
+            else:
+                messagebox.showerror(
+                    "Database Error",
+                    "Unable to save food item. Check app.log."
+                )
 
 if __name__ == "__main__":
     root = tk.Tk()
